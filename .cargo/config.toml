@@ -1,0 +1,3 @@
+# cargo xtask build <app> [target...]: the builder of the apps, xtask/
+[alias]
+xtask = "run --quiet --package xtask --"

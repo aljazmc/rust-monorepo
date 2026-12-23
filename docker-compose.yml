@@ -1,0 +1,19 @@
+# The tools of ./project.sh, as in the CI, on the repository as it is on the
+# host: the files they write are the host user's.
+#
+#   rust  Rust, Cargo, clippy, rustfmt, the musl target and ShellCheck: the
+#         official image of Rust, with what the Dockerfile adds to it, which
+#         build, test and lint every app.
+
+name: rust-monorepo
+
+services:
+    rust:
+        build: .
+        image: rust-monorepo/rust
+        user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+        working_dir: /w
+        environment:
+            HOME: /tmp
+        volumes:
+            - .:/w

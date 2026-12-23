@@ -1,0 +1,44 @@
+name: CI rust-monorepo
+
+on: workflow_dispatch
+
+permissions:
+    contents: read
+
+jobs:
+    lint:
+        if: github.actor == 'nektos/act'
+        runs-on: rust
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v7
+            - name: Add ShellCheck, clippy and rustfmt, as the Dockerfile does
+              run: |
+                  apt-get update
+                  apt-get install -y --no-install-recommends shellcheck
+                  rustup component add clippy rustfmt
+            # ShellCheck, rustfmt and clippy
+            - run: ./lint.sh
+
+    # glibc and musl: every app built, packed and tested on each
+    build:
+        needs: lint
+        if: github.actor == 'nektos/act'
+        runs-on: rust
+        timeout-minutes: 30
+        steps:
+            - uses: actions/checkout@v7
+            - name: Add the target of musl, as the Dockerfile does
+              run: rustup target add x86_64-unknown-linux-musl
+            - name: Empty /ci/build
+              run: |
+                  rm -rf /ci/build
+                  mkdir -p /ci/build
+
+            - name: Build, pack and test the apps
+              run: |
+                  # every app, by the list of .github/packages.sh
+                  for app in $(.github/packages.sh list); do
+                      ./test.sh "$app"
+                  done
+                  cp -v build/*.tar.gz /ci/build/

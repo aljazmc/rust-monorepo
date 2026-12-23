@@ -1,0 +1,9 @@
+[package]
+name = "starter"
+version = "1.0.0"
+description = "Greets a given name, or the world: the template for new apps of rust-monorepo."
+readme = "README.md"
+publish = false
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
